@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://arshuthapa18766-spec.github.io/northstar-nse-swing-assistant/sitemap.xml
