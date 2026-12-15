@@ -1,4 +1,4 @@
-const DATA_URL='https://raw.githubusercontent.com/arshuthapa18766-spec/northstar-nse-swing-assistant/market-data/live.json';
+const DATA_URL='https://raw.githubusercontent.com/arshuthapa18766-spec/northstar-nse-swing-assistant/refs/heads/market-data/live.json';
 const $=s=>document.querySelector(s);const $$=s=>[...document.querySelectorAll(s)];
 let liveData=null,marketMovers=[];let toastTimer;
 function symbolCell(symbol){const s=String(symbol||'—');return `<span class="symbol-cell"><span class="stock-mark">${s.slice(0,2)}</span><span>${s}</span></span>`}
