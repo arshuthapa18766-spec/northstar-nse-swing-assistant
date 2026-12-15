@@ -1,0 +1,48 @@
+name: Refresh NSE public snapshot
+
+on:
+  workflow_dispatch:
+  schedule:
+    # NSE market hours, 09:15–15:30 IST (03:45–10:00 UTC), weekdays.
+    - cron: '45-59/5 3 * * 1-5'
+    - cron: '*/5 4-9 * * 1-5'
+    - cron: '0 10 * * 1-5'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: nse-public-snapshot
+  cancel-in-progress: false
+
+jobs:
+  refresh:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Fetch free NSE market data
+        run: python scripts/fetch_nse_data.py --output /tmp/live.json
+      - name: Publish snapshot to data branch
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code --heads origin market-data >/dev/null 2>&1; then
+            git fetch origin market-data
+            git checkout -B market-data origin/market-data
+          else
+            git checkout --orphan market-data
+            git rm -rf . >/dev/null 2>&1 || true
+            git clean -fd
+          fi
+          cp /tmp/live.json live.json
+          git add live.json
+          if git diff --cached --quiet; then
+            echo "NSE snapshot unchanged; nothing to publish."
+            exit 0
+          fi
+          git commit -m "Refresh NSE market snapshot"
+          git push origin market-data
