@@ -20,8 +20,9 @@ function updateSnapshot(data){liveData=data;const wrap=data.marketWrap||{};const
   const sourceTime=wrap.nseTimestamp||wrap.updatedAt||data.generatedAt||'';$('#source-time').textContent=sourceTime?formatTime(sourceTime):'—';$('#scanner-updated').textContent=`NSE snapshot: ${sourceTime||'timestamp unavailable'} · ${wrap.final?'Final close':'Intraday delayed data'}`;
   $('#today-date').textContent=wrap.date||'NSE CASH MARKET';$('#market-state').textContent=wrap.final?'MARKET CLOSED · FINAL DATA':'MARKET SESSION · DELAYED';
   const fetched=Date.parse(data.generatedAt||'');const stale=!Number.isFinite(fetched)||(Date.now()-fetched)>15*60*1000;
-  $('#metric-freshness').innerHTML=`<span class="status-ring ${stale?'stale':'fresh'}"></span>${stale?'Snapshot aged':'Feed connected'}`;
-  $('#metric-updated').textContent=data.generatedAt?`Fetched ${formatTime(data.generatedAt)}`:'Updated time unavailable';
+  const statusLabel=wrap.final?'Final close data':stale?'Snapshot aged':'Intraday snapshot';
+  $('#metric-freshness').innerHTML=`<span class="status-ring ${stale?'stale':'fresh'}"></span>${statusLabel}`;
+  $('#metric-updated').textContent=data.generatedAt?`Snapshot fetched ${formatTime(data.generatedAt)}`:'Snapshot fetch time unavailable';
   $('#metric-freshness').classList.toggle('negative',stale);
   $('#market-state').classList.toggle('negative',stale);
 }
